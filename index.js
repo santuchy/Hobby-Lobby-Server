@@ -33,6 +33,33 @@ async function run() {
 
 
 
+    app.get('/featuredgroups', async (req, res) => {
+      const today = new Date().toISOString().split('T')[0];
+
+      const ongoingGroups = await groupCollection.find({
+        'startDate': { $gte: today }
+      })
+        .sort({ 'startDate': 1 })
+        .limit(6)
+        .toArray();
+
+      let result = ongoingGroups;
+
+      if (ongoingGroups.length < 6) {
+        const remainingGroups = 6 - ongoingGroups.length;
+        const past = await groupCollection.find({
+          'startDate': { $lt: today }
+        })
+          .sort({ 'startDate': -1 })
+          .limit(remainingGroups)
+          .toArray();
+
+        result = ongoingGroups.concat(past);
+      }
+
+      res.json(result);
+    });
+
 
 
     app.post("/featuredgroups", async (req, res) => {
