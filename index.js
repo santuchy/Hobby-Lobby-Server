@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId, } = require('mongodb');
 require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
@@ -24,16 +24,33 @@ async function run() {
     await client.connect();
 
     const groupCollection = client.db("groupDB").collection("groups");
-    
+    const usersCollection = client.db("groupDB").collection('users')
+
+    // User related api
+
+    app.get('/users', async(req, res)=>{
+      const result = await usersCollection.find().toArray();
+      res.send(result);
+    })
+
+
+    app.post('/users', async (req, res) =>{
+      const userProfile = req.body;
+      console.log(userProfile);
+      const result = await usersCollection.insertOne(userProfile);
+      res.send(result);
+      
+    })
+
+
+
     // GroupDetails data
-    app.get('groups/:id', async(req, res)=>{
+
+    app.get('/groups/:id', async(req, res)=>{
       const id = req.params.id;
-      const product = await groupCollection.findOne({_id: new ObjectId (id)});
+      const product = await groupCollection.findOne({_id: new ObjectId(id)});
       res.json (product);
     });
-
-
-
 
 
     // AllGroup data
@@ -84,7 +101,7 @@ async function run() {
 
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
