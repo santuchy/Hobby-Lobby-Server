@@ -26,21 +26,7 @@ async function run() {
     const groupCollection = client.db("groupDB").collection("groups");
     const usersCollection = client.db("groupDB").collection('users')
 
-    // User related api
-
-    app.get('/users', async(req, res)=>{
-      const result = await usersCollection.find().toArray();
-      res.send(result);
-    })
-
-
-    app.post('/users', async (req, res) =>{
-      const userProfile = req.body;
-      console.log(userProfile);
-      const result = await usersCollection.insertOne(userProfile);
-      res.send(result);
-      
-    })
+ 
 
 
 
