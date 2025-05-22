@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
@@ -24,14 +24,26 @@ async function run() {
     await client.connect();
 
     const groupCollection = client.db("groupDB").collection("groups");
+    
+    // GroupDetails data
+    app.get('groups/:id', async(req, res)=>{
+      const id = req.params.id;
+      const product = await groupCollection.findOne({_id: new ObjectId (id)});
+      res.json (product);
+    });
 
+
+
+
+
+    // AllGroup data
 
     app.get('/groups', async(req, res)=>{
       const result = await groupCollection.find().toArray();
       res.send(result);
     })
 
-
+    // featureGroup data
 
     app.get('/featuredgroups', async (req, res) => {
       const today = new Date().toISOString().split('T')[0];
@@ -60,7 +72,7 @@ async function run() {
       res.json(result);
     });
 
-
+    // featureGroup data
 
     app.post("/featuredgroups", async (req, res) => {
       const newGroup = req.body;
