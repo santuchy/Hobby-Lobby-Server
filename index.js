@@ -24,11 +24,30 @@ async function run() {
     await client.connect();
 
     const groupCollection = client.db("groupDB").collection("groups");
-    
+
+
+
+    // My Groups Data Update
+    app.put('/groups/:id', async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) }
+      const options = { upsert: true };
+      const updatedGroup = req.body;
+      const updatedDoc = {
+        $set: updatedGroup
+      }
+      const result = await groupCollection.updateOne(filter, updatedDoc, options);
+      res.send(result);
+
+    })
+
+
+
+
 
     // My Groups Data Delete
 
-    app.delete('/mygroups/:id', async(req, res) =>{
+    app.delete('/mygroups/:id', async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) }
       const result = await groupCollection.deleteOne(query);
@@ -37,42 +56,42 @@ async function run() {
 
 
 
-//  My Groups
+    //  My Groups
 
-app.get("/mygroups/:email", async (req, res) => {
-  const email = req.params.email;
-  const query = {email : email}
-  if (!email) {
-    return res.status(400).send ({message: "Email is required"});
-  }
-  const result = await groupCollection.find(query).toArray();
-  res.send(result);
-})
+    app.get("/mygroups/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { email: email }
+      if (!email) {
+        return res.status(400).send({ message: "Email is required" });
+      }
+      const result = await groupCollection.find(query).toArray();
+      res.send(result);
+    })
 
 
 
     // GroupDetails data
 
-    app.get('/groups/:id', async(req, res)=>{
+    app.get('/groups/:id', async (req, res) => {
       const id = req.params.id;
-      const product = await groupCollection.findOne({_id: new ObjectId(id)});
-      res.json (product);
+      const product = await groupCollection.findOne({ _id: new ObjectId(id) });
+      res.json(product);
     });
 
 
     // AllGroup data
 
-    app.get('/groups', async(req, res)=>{
+    app.get('/groups', async (req, res) => {
       const result = await groupCollection.find().toArray();
       res.send(result);
     })
 
-    app.post ("/groups", async (req, res)=>{
+    app.post("/groups", async (req, res) => {
       const newGroup = req.body;
       console.log(newGroup);
       const result = await groupCollection.insertOne(newGroup);
       res.send(result);
-      
+
     })
 
     // featureGroup data
