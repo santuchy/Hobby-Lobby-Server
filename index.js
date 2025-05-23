@@ -24,7 +24,18 @@ async function run() {
     await client.connect();
 
     const groupCollection = client.db("groupDB").collection("groups");
-    const usersCollection = client.db("groupDB").collection('users')
+    
+
+    // My Groups Data Delete
+
+    app.delete('/mygroups/:id', async(req, res) =>{
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) }
+      const result = await groupCollection.deleteOne(query);
+      res.send(result);
+    })
+
+
 
 //  My Groups
 
