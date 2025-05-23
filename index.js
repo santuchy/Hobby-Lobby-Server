@@ -26,7 +26,17 @@ async function run() {
     const groupCollection = client.db("groupDB").collection("groups");
     const usersCollection = client.db("groupDB").collection('users')
 
- 
+//  My Groups
+
+app.get("/mygroups/:email", async (req, res) => {
+  const email = req.params.email;
+  const query = {email : email}
+  if (!email) {
+    return res.status(400).send ({message: "Email is required"});
+  }
+  const result = await groupCollection.find(query).toArray();
+  res.send(result);
+})
 
 
 
