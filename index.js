@@ -56,6 +56,14 @@ app.get("/mygroups/:email", async (req, res) => {
       res.send(result);
     })
 
+    app.post ("/groups", async (req, res)=>{
+      const newGroup = req.body;
+      console.log(newGroup);
+      const result = await groupCollection.insertOne(newGroup);
+      res.send(result);
+      
+    })
+
     // featureGroup data
 
     app.get('/featuredgroups', async (req, res) => {
